@@ -1,0 +1,5462 @@
+[
+  {
+    "name": "start_bot",
+    "description": "Start a private bot chat for this account. A nonempty start_param invokes messages.startBot. Omit it for /start.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bot": {
+          "type": "string",
+          "description": "Telegram bot username, with or without @."
+        },
+        "start_param": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{0,64}$",
+          "maxLength": 64,
+          "default": ""
+        }
+      },
+      "required": [
+        "bot"
+      ],
+      "additionalProperties": false
+    },
+    "module": "bots",
+    "http": {
+      "method": "POST",
+      "path": "bots/{bot}/start"
+    }
+  },
+  {
+    "name": "add_chat_to_folder",
+    "description": "Add a chat to an existing folder.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder_id": {
+          "type": "integer"
+        },
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "pinned": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "folder_id",
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "PUT",
+      "path": "folders/{folder_id}/chats/{chat_id}"
+    }
+  },
+  {
+    "name": "add_contact",
+    "description": "Add a new contact to your Telegram account.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "default": null
+        },
+        "first_name": {
+          "type": "string",
+          "default": ""
+        },
+        "last_name": {
+          "type": "string",
+          "default": ""
+        },
+        "username": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "POST",
+      "path": "contacts"
+    }
+  },
+  {
+    "name": "archive_chat",
+    "description": "Archive a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/archive"
+    }
+  },
+  {
+    "name": "ban_user",
+    "description": "Ban a user from a group or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id",
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/bans/{user_id}"
+    }
+  },
+  {
+    "name": "block_user",
+    "description": "Block a user by user ID.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "PUT",
+      "path": "blocked-users/{user_id}"
+    }
+  },
+  {
+    "name": "clear_draft",
+    "description": "Clear/delete a draft from a specific chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/draft"
+    }
+  },
+  {
+    "name": "create_channel",
+    "description": "Create a new channel or supergroup.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string",
+          "default": ""
+        },
+        "megagroup": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "POST",
+      "path": "channels"
+    }
+  },
+  {
+    "name": "create_folder",
+    "description": "Create a new dialog folder.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "emoticon": {
+          "type": "string",
+          "default": null
+        },
+        "chat_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "default": null
+        },
+        "contacts": {
+          "type": "boolean",
+          "default": false
+        },
+        "non_contacts": {
+          "type": "boolean",
+          "default": false
+        },
+        "groups": {
+          "type": "boolean",
+          "default": false
+        },
+        "broadcasts": {
+          "type": "boolean",
+          "default": false
+        },
+        "bots": {
+          "type": "boolean",
+          "default": false
+        },
+        "exclude_muted": {
+          "type": "boolean",
+          "default": false
+        },
+        "exclude_read": {
+          "type": "boolean",
+          "default": false
+        },
+        "exclude_archived": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "POST",
+      "path": "folders"
+    }
+  },
+  {
+    "name": "create_forum_topic",
+    "description": "Create a Telegram forum topic in a forum-enabled supergroup.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "icon_color": {
+          "type": "integer",
+          "default": null
+        },
+        "icon_emoji_id": {
+          "type": "integer",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/topics"
+    }
+  },
+  {
+    "name": "create_group",
+    "description": "Create a new group or supergroup and add users.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "user_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "user_ids"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "POST",
+      "path": "groups"
+    }
+  },
+  {
+    "name": "create_poll",
+    "description": "Create a poll in a chat using Telegram's native poll feature.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "question": {
+          "type": "string"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "multiple_choice": {
+          "type": "boolean",
+          "default": false
+        },
+        "quiz_mode": {
+          "type": "boolean",
+          "default": false
+        },
+        "public_votes": {
+          "type": "boolean",
+          "default": true
+        },
+        "close_date": {
+          "type": "string",
+          "default": null
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "question",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/polls"
+    }
+  },
+  {
+    "name": "delete_chat_history",
+    "description": "Clear the full message history of a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "max_id": {
+          "type": "integer",
+          "default": 0
+        },
+        "revoke": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/history"
+    }
+  },
+  {
+    "name": "delete_chat_photo",
+    "description": "Delete the photo of a chat, group, or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/photo"
+    }
+  },
+  {
+    "name": "delete_contact",
+    "description": "Delete a contact by user ID.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "DELETE",
+      "path": "contacts/{user_id}"
+    }
+  },
+  {
+    "name": "delete_contact_alias",
+    "description": "Forget one remembered alias. Exact match only — deleting the wrong memory is",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "alias": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "alias"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "DELETE",
+      "path": "contact-aliases/{alias}"
+    }
+  },
+  {
+    "name": "delete_folder",
+    "description": "Delete a folder. Chats in the folder are preserved, only the folder is removed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "folder_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "DELETE",
+      "path": "folders/{folder_id}"
+    }
+  },
+  {
+    "name": "delete_forum_topic",
+    "description": "Delete a forum topic together with all of its messages. This cannot be undone.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "topic_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chat_id",
+        "topic_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/topics/{topic_id}"
+    }
+  },
+  {
+    "name": "delete_message",
+    "description": "Delete a message by ID. The message must belong to chat_id; otherwise nothing is deleted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/messages/{message_id}"
+    }
+  },
+  {
+    "name": "delete_messages_bulk",
+    "description": "Delete multiple messages in a single call. If any ID is not a message of chat_id,",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "revoke": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_ids"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/messages"
+    }
+  },
+  {
+    "name": "delete_profile_photo",
+    "description": "Delete one of your profile photos.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "photo_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "DELETE",
+      "path": "profile/photos"
+    }
+  },
+  {
+    "name": "delete_scheduled_message",
+    "description": "Delete one or more scheduled (pending) messages from a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_ids"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/scheduled-messages"
+    }
+  },
+  {
+    "name": "demote_admin",
+    "description": "Demote a user from admin in a group/channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "group_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "group_id",
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "DELETE",
+      "path": "groups/{group_id}/admins/{user_id}"
+    }
+  },
+  {
+    "name": "disable_incoming_feed",
+    "description": "Disable the incoming event feed (stops writing to the feed file).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "events",
+    "http": {
+      "method": "DELETE",
+      "path": "incoming-feed"
+    }
+  },
+  {
+    "name": "download_media",
+    "description": "Download media from a message in a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "file_path": {
+          "type": "string",
+          "default": null
+        },
+        "media_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        },
+        "include_metadata": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/messages/{message_id}/downloads"
+    }
+  },
+  {
+    "name": "edit_admin_rights",
+    "description": "Set granular admin rights for a user in a supergroup or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "rank": {
+          "type": "string",
+          "default": null
+        },
+        "change_info": {
+          "type": "boolean",
+          "default": null
+        },
+        "post_messages": {
+          "type": "boolean",
+          "default": null
+        },
+        "edit_messages": {
+          "type": "boolean",
+          "default": null
+        },
+        "delete_messages": {
+          "type": "boolean",
+          "default": null
+        },
+        "ban_users": {
+          "type": "boolean",
+          "default": null
+        },
+        "invite_users": {
+          "type": "boolean",
+          "default": null
+        },
+        "pin_messages": {
+          "type": "boolean",
+          "default": null
+        },
+        "add_admins": {
+          "type": "boolean",
+          "default": null
+        },
+        "anonymous": {
+          "type": "boolean",
+          "default": null
+        },
+        "manage_call": {
+          "type": "boolean",
+          "default": null
+        },
+        "manage_topics": {
+          "type": "boolean",
+          "default": null
+        },
+        "other": {
+          "type": "boolean",
+          "default": null
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "patch",
+            "replace"
+          ],
+          "default": "replace"
+        }
+      },
+      "required": [
+        "chat_id",
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "PATCH",
+      "path": "chats/{chat_id}/admins/{user_id}"
+    }
+  },
+  {
+    "name": "edit_chat_about",
+    "description": "Edit the description (\"About\") of a chat, group, or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "about": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "chat_id",
+        "about"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/about"
+    }
+  },
+  {
+    "name": "edit_chat_photo",
+    "description": "Edit the photo of a chat, group, or channel. Requires a file path to an image.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "file_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "chat_id",
+        "file_path"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/photo"
+    }
+  },
+  {
+    "name": "edit_chat_title",
+    "description": "Edit the title of a chat, group, or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "chat_id",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/title"
+    }
+  },
+  {
+    "name": "edit_forum_topic",
+    "description": "Edit a forum topic in a forum-enabled supergroup. Pass only the fields to change.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "topic_id": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string",
+          "default": null
+        },
+        "icon_emoji_id": {
+          "type": "integer",
+          "default": null
+        },
+        "closed": {
+          "type": "boolean",
+          "default": null
+        },
+        "hidden": {
+          "type": "boolean",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id",
+        "topic_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "PATCH",
+      "path": "chats/{chat_id}/topics/{topic_id}"
+    }
+  },
+  {
+    "name": "edit_message",
+    "description": "Edit a message you sent.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "new_text": {
+          "type": "string"
+        },
+        "parse_mode": {
+          "type": "string",
+          "default": null
+        },
+        "format_date": {
+          "type": "string",
+          "default": null
+        },
+        "custom_emojis": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id",
+        "new_text"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "PATCH",
+      "path": "chats/{chat_id}/messages/{message_id}"
+    }
+  },
+  {
+    "name": "edit_message_media",
+    "description": "Replace the media in one message you sent.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "file_path": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string",
+          "default": null
+        },
+        "parse_mode": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id",
+        "file_path"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "PATCH",
+      "path": "chats/{chat_id}/messages/{message_id}/media"
+    }
+  },
+  {
+    "name": "enable_forum_topics",
+    "description": "Enable Telegram forum topics for a supergroup.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "tabs": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/forum"
+    }
+  },
+  {
+    "name": "enable_incoming_feed",
+    "description": "CLAUDE CODE ONLY. Enable callback mode: a background task appends every",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "settle_ms": {
+          "type": "integer",
+          "default": 6000
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "events",
+    "http": {
+      "method": "PUT",
+      "path": "incoming-feed"
+    }
+  },
+  {
+    "name": "export_chat_history",
+    "description": "Export the complete message history (or up to limit/offset_date) of one or more chats to a JSON file.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "resume": {
+          "type": "boolean",
+          "default": true
+        },
+        "include_media_metadata": {
+          "type": "boolean",
+          "default": true
+        },
+        "limit": {
+          "type": "integer",
+          "default": null
+        },
+        "offset_date": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id",
+        "output_path"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/history-exports"
+    }
+  },
+  {
+    "name": "export_chat_invite",
+    "description": "Export a chat invite link.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/invite-exports"
+    }
+  },
+  {
+    "name": "export_contacts",
+    "description": "Export all contacts as a JSON string.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "GET",
+      "path": "contact-export"
+    }
+  },
+  {
+    "name": "export_unread_messages",
+    "description": "Export all unread messages from one or more chats to a JSON file.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "resume": {
+          "type": "boolean",
+          "default": true
+        },
+        "include_media_metadata": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "chat_ids",
+        "output_path"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "exports/unread"
+    }
+  },
+  {
+    "name": "forward_message",
+    "description": "Forward a message (or several) from a source chat to a destination chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from_chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          ]
+        },
+        "to_chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "expand_album": {
+          "type": "boolean",
+          "default": true
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        },
+        "send_as": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        },
+        "drop_author": {
+          "type": "boolean",
+          "default": false
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "from_chat_id",
+        "message_id",
+        "to_chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{from_chat_id}/messages/{message_id}/forwards"
+    }
+  },
+  {
+    "name": "forward_messages",
+    "description": "Forward a BATCH of messages from a source chat to a destination chat in",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from_chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "to_chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        },
+        "send_as": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        },
+        "drop_author": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "from_chat_id",
+        "message_ids",
+        "to_chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{from_chat_id}/forwards"
+    }
+  },
+  {
+    "name": "get_admins",
+    "description": "Get all admins in a group or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/admins"
+    }
+  },
+  {
+    "name": "get_banned_users",
+    "description": "Get all banned users in a group or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/bans"
+    }
+  },
+  {
+    "name": "get_blocked_users",
+    "description": "Get a list of blocked users.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "GET",
+      "path": "blocked-users"
+    }
+  },
+  {
+    "name": "get_bot_info",
+    "description": "Get information about a bot by username.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bot_username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bot_username"
+      ],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "GET",
+      "path": "bots/{bot_username}"
+    }
+  },
+  {
+    "name": "get_channel_stats",
+    "description": "Get the statistics Telegram shows to admins of a channel or supergroup.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "graphs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "stats",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/statistics"
+    }
+  },
+  {
+    "name": "get_chat",
+    "description": "Get detailed information about a specific chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}"
+    }
+  },
+  {
+    "name": "get_chatlist_invite",
+    "description": "Preview a shared folder invite (t.me/addlist/<slug>) without joining it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "link": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "link"
+      ],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "GET",
+      "path": "chatlist-invite"
+    }
+  },
+  {
+    "name": "get_chats",
+    "description": "Get a paginated list of chats.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "default": 1
+        },
+        "page_size": {
+          "type": "integer",
+          "default": 20
+        },
+        "include_last_message": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "chat-pages"
+    }
+  },
+  {
+    "name": "get_common_chats",
+    "description": "List chats shared with a specific user.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "default": 100
+        },
+        "max_id": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "users/{user_id}/common-chats"
+    }
+  },
+  {
+    "name": "get_contact_chats",
+    "description": "List all chats involving a specific contact.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "contact_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contact_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "GET",
+      "path": "contacts/{contact_id}/chats"
+    }
+  },
+  {
+    "name": "get_contact_ids",
+    "description": "Get all contact IDs in your Telegram account.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "GET",
+      "path": "contact-ids"
+    }
+  },
+  {
+    "name": "get_custom_emoji_pack",
+    "description": "Open a custom emoji pack (by short name or t.me/addemoji/... link) and",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pack": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pack"
+      ],
+      "additionalProperties": false
+    },
+    "module": "custom_emoji",
+    "http": {
+      "method": "GET",
+      "path": "emoji-packs/{pack}"
+    }
+  },
+  {
+    "name": "get_custom_emoji_packs",
+    "description": "Browse installed or featured custom emoji packs, or search for emoji packs by query.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "default": null
+        },
+        "featured": {
+          "type": "boolean",
+          "default": false
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "custom_emoji",
+    "http": {
+      "method": "GET",
+      "path": "emoji-packs"
+    }
+  },
+  {
+    "name": "get_direct_chat_by_contact",
+    "description": "Find a direct chat with a specific contact by name, username, or phone.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "contact_query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contact_query"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "GET",
+      "path": "contact-dialog"
+    }
+  },
+  {
+    "name": "get_drafts",
+    "description": "Get all draft messages across all chats.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "drafts"
+    }
+  },
+  {
+    "name": "get_folder",
+    "description": "Get detailed information about a specific folder including all included chats.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "folder_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "GET",
+      "path": "folders/{folder_id}"
+    }
+  },
+  {
+    "name": "get_folder_limits",
+    "description": "Read effective Premium-aware folder, explicit-chat and pin limits from app config.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "GET",
+      "path": "folder-limits"
+    }
+  },
+  {
+    "name": "get_folder_snapshot",
+    "description": "Read complete folder definitions and order without chat content or access hashes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "GET",
+      "path": "folder-snapshot"
+    }
+  },
+  {
+    "name": "get_full_chat",
+    "description": "Get full info of a channel or group including description/about text.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/full"
+    }
+  },
+  {
+    "name": "get_full_user",
+    "description": "Get full profile info of a Telegram user including bio/about text,",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "username"
+      ],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "GET",
+      "path": "users/{username}/full"
+    }
+  },
+  {
+    "name": "get_gif_search",
+    "description": "Search for GIFs by query. Returns a list of Telegram document IDs (not file paths).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 10
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "GET",
+      "path": "search/gifs"
+    }
+  },
+  {
+    "name": "get_history",
+    "description": "Get full chat history (up to limit).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "default": 100
+        },
+        "topic_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/history"
+    }
+  },
+  {
+    "name": "get_invite_link",
+    "description": "Get the invite link for a group or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/invite-link"
+    }
+  },
+  {
+    "name": "get_last_interaction",
+    "description": "Get the most recent message with a contact.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "contact_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contact_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "GET",
+      "path": "contacts/{contact_id}/last-interaction"
+    }
+  },
+  {
+    "name": "get_me",
+    "description": "Get your own user information.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "GET",
+      "path": "profile"
+    }
+  },
+  {
+    "name": "get_media_info",
+    "description": "Get info about media in a message.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/messages/{message_id}/media"
+    }
+  },
+  {
+    "name": "get_member_admin_status",
+    "description": "Get one member's role, rank and full admin-rights map in a supergroup or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id",
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/members/{user_id}/admin-status"
+    }
+  },
+  {
+    "name": "get_message_context",
+    "description": "Retrieve context around a specific message.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "context_size": {
+          "type": "integer",
+          "default": 3
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/messages/{message_id}/context"
+    }
+  },
+  {
+    "name": "get_message_link",
+    "description": "Export a t.me/... link for a specific message.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "thread": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/messages/{message_id}/link"
+    }
+  },
+  {
+    "name": "get_message_reactions",
+    "description": "Get the list of reactions on a message.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/messages/{message_id}/reactions"
+    }
+  },
+  {
+    "name": "get_message_read_by",
+    "description": "List user IDs who have read a specific message.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/messages/{message_id}/readers"
+    }
+  },
+  {
+    "name": "get_message_stats",
+    "description": "Get Telegram's statistics for one channel post: views over time and",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "stats",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/messages/{message_id}/statistics"
+    }
+  },
+  {
+    "name": "get_messages",
+    "description": "Get paginated messages from a specific chat, or exact messages by ID.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "page": {
+          "type": "integer",
+          "default": 1
+        },
+        "page_size": {
+          "type": "integer",
+          "default": 20
+        },
+        "topic_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        },
+        "message_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/message-pages"
+    }
+  },
+  {
+    "name": "get_messages_after",
+    "description": "Messages of a chat newer than `after_id`, oldest first, as JSON records -",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "after_id": {
+          "type": "integer",
+          "default": null
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "events",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/messages-after"
+    }
+  },
+  {
+    "name": "get_messages_after_batch",
+    "description": "Pull bounded history after caller-owned, peer-specific message IDs.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "checkpoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "chat_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "after_id": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "chat_id",
+              "after_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "limit_per_chat": {
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "checkpoints"
+      ],
+      "additionalProperties": false
+    },
+    "module": "events",
+    "http": {
+      "method": "POST",
+      "path": "history/checkpoints"
+    }
+  },
+  {
+    "name": "get_participants",
+    "description": "List participants in a group or channel with pagination.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "page": {
+          "type": "integer",
+          "default": 1
+        },
+        "page_size": {
+          "type": "integer",
+          "default": 200
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/members"
+    }
+  },
+  {
+    "name": "get_photo_sheet",
+    "description": "View many photos of a peer as one labelled collage, for a single image cost.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "source": {
+          "type": "string",
+          "default": "avatars"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 6
+        },
+        "columns": {
+          "type": "integer",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/photo-sheet"
+    }
+  },
+  {
+    "name": "get_pinned_messages",
+    "description": "Get all pinned messages in a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/pins"
+    }
+  },
+  {
+    "name": "get_privacy_settings",
+    "description": "Get your privacy settings for last seen status.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "GET",
+      "path": "privacy"
+    }
+  },
+  {
+    "name": "get_recent_actions",
+    "description": "Get recent admin actions (admin log) in a group or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/admin-log"
+    }
+  },
+  {
+    "name": "get_scheduled_messages",
+    "description": "List all scheduled (pending) messages in a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/scheduled-messages"
+    }
+  },
+  {
+    "name": "get_send_as",
+    "description": "List Telegram's allowed send-as peers for this destination where supported.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/senders"
+    }
+  },
+  {
+    "name": "get_sticker_sets",
+    "description": "Get all sticker sets.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "GET",
+      "path": "sticker-sets"
+    }
+  },
+  {
+    "name": "get_user_photos",
+    "description": "Get profile photos of a user.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "default": 10
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "GET",
+      "path": "users/{user_id}/photos"
+    }
+  },
+  {
+    "name": "get_user_status",
+    "description": "Get the online status of a user.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "GET",
+      "path": "users/{user_id}/status"
+    }
+  },
+  {
+    "name": "import_chat_invite",
+    "description": "Import a chat invite by hash.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "hash": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "hash"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "POST",
+      "path": "chat-invite-imports"
+    }
+  },
+  {
+    "name": "import_contacts",
+    "description": "Import a list of contacts. Each contact should be a dict with phone, first_name, last_name.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "contacts": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "required": [
+        "contacts"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "POST",
+      "path": "contact-imports"
+    }
+  },
+  {
+    "name": "incoming_feed_status",
+    "description": "Report whether the incoming event feed is enabled, its file path, and",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "events",
+    "http": {
+      "method": "GET",
+      "path": "incoming-feed"
+    }
+  },
+  {
+    "name": "inspect_document",
+    "description": "Inspect and read the contents of a document, PDF, or image from a Telegram message",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/messages/{message_id}/document"
+    }
+  },
+  {
+    "name": "invite_to_group",
+    "description": "Invite users to a group or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "group_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "user_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "group_id",
+        "user_ids"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "POST",
+      "path": "groups/{group_id}/invitations"
+    }
+  },
+  {
+    "name": "join_chat_by_link",
+    "description": "Join a chat by invite link.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "link": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "link"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "POST",
+      "path": "chat-joins"
+    }
+  },
+  {
+    "name": "leave_chat",
+    "description": "Leave a group or channel by chat ID.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/membership"
+    }
+  },
+  {
+    "name": "list_accounts",
+    "description": "List all configured Telegram accounts with profile info.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "accounts",
+    "http": {
+      "method": "GET",
+      "path": "accounts"
+    }
+  },
+  {
+    "name": "list_calls",
+    "description": "List voice and video calls from the account's call log, newest first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        },
+        "from_date": {
+          "type": "string",
+          "default": null
+        },
+        "to_date": {
+          "type": "string",
+          "default": null
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "calls"
+    }
+  },
+  {
+    "name": "list_chats",
+    "description": "List available chats with metadata.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_type": {
+          "type": "string",
+          "default": null
+        },
+        "limit": {
+          "type": "integer",
+          "default": 20
+        },
+        "unread_only": {
+          "type": "boolean",
+          "default": false
+        },
+        "unmuted_only": {
+          "type": "boolean",
+          "default": false
+        },
+        "archived": {
+          "type": "boolean",
+          "default": null
+        },
+        "with_about": {
+          "type": "boolean",
+          "default": false
+        },
+        "include_last_message": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "chats"
+    }
+  },
+  {
+    "name": "list_contact_aliases",
+    "description": "List remembered contacts, one row per person with all of their aliases.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "GET",
+      "path": "contact-aliases"
+    }
+  },
+  {
+    "name": "list_contacts",
+    "description": "List all contacts in your Telegram account.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "GET",
+      "path": "contacts"
+    }
+  },
+  {
+    "name": "list_folders",
+    "description": "Get all dialog folders (filters) with their IDs, names, and emoji.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "GET",
+      "path": "folders"
+    }
+  },
+  {
+    "name": "list_forum_topic_icons",
+    "description": "List the custom emoji Telegram allows as forum topic icons.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "forum/topic-icons"
+    }
+  },
+  {
+    "name": "list_inline_buttons",
+    "description": "List a message's buttons (inline or reply keyboard): index for press_inline_button,",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        },
+        "limit": {
+          "type": "integer",
+          "default": 20
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/buttons"
+    }
+  },
+  {
+    "name": "list_messages",
+    "description": "Retrieve messages with optional filters.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "default": 20
+        },
+        "search_query": {
+          "type": "string",
+          "default": null
+        },
+        "from_date": {
+          "type": "string",
+          "default": null
+        },
+        "to_date": {
+          "type": "string",
+          "default": null
+        },
+        "topic_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/messages"
+    }
+  },
+  {
+    "name": "list_photos",
+    "description": "Index the photos of any peer as text, without transferring any image.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "source": {
+          "type": "string",
+          "default": "avatars"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 20
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/photos"
+    }
+  },
+  {
+    "name": "list_topics",
+    "description": "Retrieve forum topics from a supergroup with the forum feature enabled.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "default": 200
+        },
+        "offset_topic": {
+          "type": "integer",
+          "default": 0
+        },
+        "search_query": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/topics"
+    }
+  },
+  {
+    "name": "mark_as_read",
+    "description": "Mark all messages as read in a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/read-state"
+    }
+  },
+  {
+    "name": "mark_messages_read",
+    "description": "Mark processed incoming messages as read in one chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "type": "integer"
+        },
+        "message_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_ids"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/read-receipts"
+    }
+  },
+  {
+    "name": "mark_topic_as_read",
+    "description": "Mark all messages as read in a specific forum topic of a supergroup.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "topic_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chat_id",
+        "topic_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/topics/{topic_id}/read-state"
+    }
+  },
+  {
+    "name": "mute_chat",
+    "description": "Mute notifications for a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/mute"
+    }
+  },
+  {
+    "name": "open_photo",
+    "description": "View one photo of any peer at full resolution.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "photo_id": {
+          "type": "integer",
+          "default": null
+        },
+        "message_id": {
+          "type": "integer",
+          "default": null
+        },
+        "save_path": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/photo-previews"
+    }
+  },
+  {
+    "name": "pin_message",
+    "description": "Pin a message in a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "notify": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/pins/{message_id}"
+    }
+  },
+  {
+    "name": "prepare_upload",
+    "description": "Get an upload URL for a file on the client's machine, to send it from this server.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "filename"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "POST",
+      "path": "upload-slots"
+    }
+  },
+  {
+    "name": "press_inline_button",
+    "description": "Press a callback or game button (see list_inline_buttons). Returns the bot's",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        },
+        "button_text": {
+          "type": "string",
+          "default": null
+        },
+        "button_index": {
+          "type": "integer",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/button-presses"
+    }
+  },
+  {
+    "name": "preview_custom_emoji",
+    "description": "Preview or download a custom emoji by its Telegram document ID.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "thumbnail": {
+          "type": "boolean",
+          "default": true
+        },
+        "save_path": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [
+        "document_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "custom_emoji",
+    "http": {
+      "method": "POST",
+      "path": "emoji/{document_id}/previews"
+    }
+  },
+  {
+    "name": "promote_admin",
+    "description": "Promote a user to admin in a group/channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "group_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "rights": {
+          "type": "object",
+          "default": null
+        }
+      },
+      "required": [
+        "group_id",
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "PUT",
+      "path": "groups/{group_id}/admins/{user_id}"
+    }
+  },
+  {
+    "name": "remove_chat_from_folder",
+    "description": "Remove a chat from a folder.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder_id": {
+          "type": "integer"
+        },
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "folder_id",
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "DELETE",
+      "path": "folders/{folder_id}/chats/{chat_id}"
+    }
+  },
+  {
+    "name": "remove_reaction",
+    "description": "Remove your reaction from a message.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/messages/{message_id}/reaction"
+    }
+  },
+  {
+    "name": "remove_user",
+    "description": "Remove a user from a group or channel WITHOUT banning them.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id",
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/members/{user_id}"
+    }
+  },
+  {
+    "name": "reorder_folders",
+    "description": "Change the order of folders in the folder list.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "folder_ids"
+      ],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "PUT",
+      "path": "folder-order"
+    }
+  },
+  {
+    "name": "reply_to_message",
+    "description": "Reply to a specific message in a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        },
+        "parse_mode": {
+          "type": "string",
+          "default": null
+        },
+        "format_date": {
+          "type": "string",
+          "default": null
+        },
+        "custom_emojis": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "default": null
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/messages/{message_id}/replies"
+    }
+  },
+  {
+    "name": "resolve_phone",
+    "description": "Resolve a phone number to the Telegram user who owns it, without adding a contact.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "phone"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "POST",
+      "path": "phone-lookups"
+    }
+  },
+  {
+    "name": "resolve_username",
+    "description": "Resolve a username to a user, channel, or chat ID with structured metadata.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "username"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "usernames/{username}"
+    }
+  },
+  {
+    "name": "save_draft",
+    "description": "Save a draft message to a chat or channel. The draft will appear in the Telegram",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "reply_to_msg_id": {
+          "type": "integer",
+          "default": null
+        },
+        "no_webpage": {
+          "type": "boolean",
+          "default": false
+        },
+        "parse_mode": {
+          "type": "string",
+          "default": null
+        },
+        "topic_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/draft"
+    }
+  },
+  {
+    "name": "search_contacts",
+    "description": "Search for contacts by name, username, or phone number using Telethon's SearchRequest.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "GET",
+      "path": "contact-search"
+    }
+  },
+  {
+    "name": "search_global",
+    "description": "Search for messages across all of the account's chats by text content.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "page": {
+          "type": "integer",
+          "default": 1
+        },
+        "page_size": {
+          "type": "integer",
+          "default": 20
+        },
+        "cursor": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "search/messages"
+    }
+  },
+  {
+    "name": "search_messages",
+    "description": "Search for messages in a chat by text.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "query": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 20
+        },
+        "topic_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id",
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/message-search"
+    }
+  },
+  {
+    "name": "search_public_chats",
+    "description": "Search for public chats, channels, or bots by username or title.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 20
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "GET",
+      "path": "search/public-chats"
+    }
+  },
+  {
+    "name": "search_public_posts",
+    "description": "Full-text search of posts in ALL public channels, including channels the account",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 20
+        },
+        "cursor": {
+          "type": "string",
+          "default": null
+        },
+        "check_only": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "search/public-posts"
+    }
+  },
+  {
+    "name": "send_album",
+    "description": "Send multiple photos/videos as one Telegram media group (album).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "file_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "caption": {
+          "type": "string",
+          "default": null
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        },
+        "schedule_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "default": null
+        },
+        "parse_mode": {
+          "type": "string",
+          "default": null
+        },
+        "custom_emojis": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "default": null
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "file_paths"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/albums"
+    }
+  },
+  {
+    "name": "send_contact",
+    "description": "Send a contact to a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "phone_number": {
+          "type": "string"
+        },
+        "first_name": {
+          "type": "string"
+        },
+        "last_name": {
+          "type": "string",
+          "default": ""
+        },
+        "vcard": {
+          "type": "string",
+          "default": ""
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "phone_number",
+        "first_name"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/contact-messages"
+    }
+  },
+  {
+    "name": "send_file",
+    "description": "Send a file to a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "file_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "caption": {
+          "type": "string",
+          "default": null
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        },
+        "schedule_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "default": null
+        },
+        "force_document": {
+          "type": "boolean",
+          "default": false
+        },
+        "parse_mode": {
+          "type": "string",
+          "default": null
+        },
+        "custom_emojis": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "default": null
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        },
+        "file_name": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id",
+        "file_path"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/files"
+    }
+  },
+  {
+    "name": "send_gif",
+    "description": "Send a GIF to a chat by Telegram GIF document ID (not a file path).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "gif_id": {
+          "type": "integer"
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "gif_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/gifs"
+    }
+  },
+  {
+    "name": "send_message",
+    "description": "Send a message to a specific chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "parse_mode": {
+          "type": "string",
+          "default": null
+        },
+        "format_date": {
+          "type": "string",
+          "default": null
+        },
+        "custom_emojis": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "default": null
+        },
+        "reply_to": {
+          "type": "integer",
+          "default": null
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/messages"
+    }
+  },
+  {
+    "name": "send_reaction",
+    "description": "Send a reaction to a message.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "emoji": {
+          "type": "string"
+        },
+        "big": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id",
+        "emoji"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/messages/{message_id}/reaction"
+    }
+  },
+  {
+    "name": "send_scheduled_message",
+    "description": "Schedule a message to be sent at a future time.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "schedule_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "parse_mode": {
+          "type": "string",
+          "default": null
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "message",
+        "schedule_date"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/scheduled-messages"
+    }
+  },
+  {
+    "name": "send_sticker",
+    "description": "Send a sticker to a chat. File must be a valid .webp sticker file.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "file_path": {
+          "type": "string"
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "file_path"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/stickers"
+    }
+  },
+  {
+    "name": "send_typing",
+    "description": "Show the \"typing...\" indicator in a chat for a number of seconds, then clear it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "seconds": {
+          "type": "number",
+          "default": 5.0
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/typing"
+    }
+  },
+  {
+    "name": "send_voice",
+    "description": "Send a voice message to a chat. File must be an OGG/OPUS voice note.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "file_path": {
+          "type": "string"
+        },
+        "topic_id": {
+          "type": "integer",
+          "default": null
+        },
+        "silent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "chat_id",
+        "file_path"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/voice-messages"
+    }
+  },
+  {
+    "name": "set_bot_commands",
+    "description": "Set bot commands for a bot you own.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bot_username": {
+          "type": "string"
+        },
+        "commands": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "required": [
+        "bot_username",
+        "commands"
+      ],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "PUT",
+      "path": "bots/{bot_username}/commands"
+    }
+  },
+  {
+    "name": "set_contact_alias",
+    "description": "Remember what the user calls someone, so any tool taking a chat_id understands it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "alias": {
+          "type": "string"
+        },
+        "chat_id": {
+          "type": "string"
+        },
+        "replace": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "alias",
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "PUT",
+      "path": "contact-aliases/{alias}"
+    }
+  },
+  {
+    "name": "set_default_chat_permissions",
+    "description": "Set default member permissions for a group, supergroup, or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "send_messages": {
+          "type": "boolean",
+          "default": true
+        },
+        "send_media": {
+          "type": "boolean",
+          "default": true
+        },
+        "send_stickers": {
+          "type": "boolean",
+          "default": true
+        },
+        "send_gifs": {
+          "type": "boolean",
+          "default": true
+        },
+        "send_games": {
+          "type": "boolean",
+          "default": true
+        },
+        "send_inline": {
+          "type": "boolean",
+          "default": true
+        },
+        "embed_links": {
+          "type": "boolean",
+          "default": true
+        },
+        "send_polls": {
+          "type": "boolean",
+          "default": true
+        },
+        "change_info": {
+          "type": "boolean",
+          "default": false
+        },
+        "invite_users": {
+          "type": "boolean",
+          "default": true
+        },
+        "pin_messages": {
+          "type": "boolean",
+          "default": false
+        },
+        "until_date": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/default-permissions"
+    }
+  },
+  {
+    "name": "set_default_send_as",
+    "description": "Save which identity this account posts as in a supergroup.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "send_as": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id",
+        "send_as"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/default-sender"
+    }
+  },
+  {
+    "name": "set_privacy_settings",
+    "description": "Add per-user exceptions to a privacy setting (last seen, phone, profile photo).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "allow_users": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "default": null
+        },
+        "disallow_users": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "default": null
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "PUT",
+      "path": "privacy/{key}"
+    }
+  },
+  {
+    "name": "set_profile_photo",
+    "description": "Set a new profile photo.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "file_path"
+      ],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "POST",
+      "path": "profile/photos"
+    }
+  },
+  {
+    "name": "subscribe_public_channel",
+    "description": "Subscribe (join) to a public channel or supergroup by username or ID.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "channel"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "POST",
+      "path": "channel-memberships"
+    }
+  },
+  {
+    "name": "toggle_slow_mode",
+    "description": "Enable or disable slow mode for a supergroup.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "seconds": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/slow-mode"
+    }
+  },
+  {
+    "name": "transcribe_voice",
+    "description": "Transcribe a voice message or video note (video circle) to text.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "engine": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/messages/{message_id}/transcriptions"
+    }
+  },
+  {
+    "name": "unarchive_chat",
+    "description": "Unarchive a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/archive"
+    }
+  },
+  {
+    "name": "unban_user",
+    "description": "Unban a user from a group or channel.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id",
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/bans/{user_id}"
+    }
+  },
+  {
+    "name": "unblock_user",
+    "description": "Unblock a user by user ID.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "contacts",
+    "http": {
+      "method": "DELETE",
+      "path": "blocked-users/{user_id}"
+    }
+  },
+  {
+    "name": "unmute_chat",
+    "description": "Unmute notifications for a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "chats",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/mute"
+    }
+  },
+  {
+    "name": "unpin_all_messages",
+    "description": "Unpin all pinned messages in a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/pins"
+    }
+  },
+  {
+    "name": "unpin_message",
+    "description": "Unpin a message in a chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "DELETE",
+      "path": "chats/{chat_id}/pins/{message_id}"
+    }
+  },
+  {
+    "name": "update_folder",
+    "description": "Patch an existing PRIVATE folder by ID, preserving every omitted field.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder_id": {
+          "type": "integer"
+        },
+        "patch": {
+          "type": "object"
+        },
+        "expected_revision": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [
+        "folder_id",
+        "patch"
+      ],
+      "additionalProperties": false
+    },
+    "module": "folders",
+    "http": {
+      "method": "PATCH",
+      "path": "folders/{folder_id}"
+    }
+  },
+  {
+    "name": "update_profile",
+    "description": "Update your profile information (name, bio).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "first_name": {
+          "type": "string",
+          "default": null
+        },
+        "last_name": {
+          "type": "string",
+          "default": null
+        },
+        "about": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "profile",
+    "http": {
+      "method": "PATCH",
+      "path": "profile"
+    }
+  },
+  {
+    "name": "upgrade_group_to_supergroup",
+    "description": "Upgrade a basic group to a supergroup.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "groups",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/supergroup-migrations"
+    }
+  },
+  {
+    "name": "upload_file",
+    "description": "Upload a local file to Telegram and return upload metadata.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "file_path"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "POST",
+      "path": "telegram-uploads"
+    }
+  },
+  {
+    "name": "view_video",
+    "description": "Look at a video, video note (video circle) or animation: still frames plus a",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "start": {
+          "type": "number",
+          "default": null
+        },
+        "end": {
+          "type": "number",
+          "default": null
+        },
+        "max_frames": {
+          "type": "integer",
+          "default": 8
+        },
+        "transcribe": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "media",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/messages/{message_id}/video-previews"
+    }
+  },
+  {
+    "name": "vote_poll",
+    "description": "Vote in an existing Telegram poll, replacing the current vote if allowed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message_id": {
+          "type": "integer"
+        },
+        "option_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "chat_id",
+        "message_id",
+        "option_indices"
+      ],
+      "additionalProperties": false
+    },
+    "module": "messages",
+    "http": {
+      "method": "PUT",
+      "path": "chats/{chat_id}/polls/{message_id}/vote"
+    }
+  },
+  {
+    "name": "wait_for_events",
+    "description": "Long-poll for new messages, for integrators that follow chats (such as",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        },
+        "after_seq": {
+          "type": "integer",
+          "default": 0
+        },
+        "boot": {
+          "type": "string",
+          "default": null
+        },
+        "timeout": {
+          "type": "number",
+          "default": 50.0
+        },
+        "limit": {
+          "type": "integer",
+          "default": 100
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "events",
+    "http": {
+      "method": "GET",
+      "path": "events/messages"
+    }
+  },
+  {
+    "name": "wait_for_new_message",
+    "description": "Block until a new incoming private message from a non-bot user arrives, then",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "timeout": {
+          "type": "number",
+          "default": 50.0
+        },
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "events",
+    "http": {
+      "method": "GET",
+      "path": "events/next-message"
+    }
+  },
+  {
+    "name": "wait_for_settled_message",
+    "description": "Event-driven, DEBOUNCED wait. Blocks until some private user chat has received",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "settle_ms": {
+          "type": "integer",
+          "default": 6000
+        },
+        "max_wait_ms": {
+          "type": "integer",
+          "default": 50000
+        },
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "module": "events",
+    "http": {
+      "method": "GET",
+      "path": "events/settled-message"
+    }
+  }
+]

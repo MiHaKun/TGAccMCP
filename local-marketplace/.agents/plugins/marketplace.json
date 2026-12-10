@@ -1,0 +1,12 @@
+{
+  "name": "tgacc-local",
+  "interface": { "displayName": "TGAccMCP 本地插件" },
+  "plugins": [
+    {
+      "name": "tgaccmcp",
+      "source": { "source": "local", "path": "./plugins/telegram-desktop" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

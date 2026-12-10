@@ -1,0 +1,19 @@
+{
+  "name": "tgaccmcp",
+  "version": "0.1.5",
+  "description": "连接本机 Telegram Desktop REST 接口，按账号查询和操作，通过本地窗口配置连接并导入自己的账号。",
+  "author": { "name": "TGAccMCP" },
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/",
+  "onboardingSkill": "./skills/telegram-setup/SKILL.md",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "TGAccMCP",
+    "shortDescription": "本机 Telegram 多账号 MCP 与配置窗口",
+    "longDescription": "连接提供 REST 接口的 Telegram Desktop。支持多账号查询、消息操作和文件传输。首次使用通过本机 Tkinter 窗口设置连接和令牌，可选由 MCP 启动客户端。需要 Windows、uv 和带 Tkinter 的 Python；不包含 Telegram 客户端。",
+    "developerName": "TGAccMCP",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": ["初始化 Telegram Desktop 插件配置", "列出已授权的 Telegram 账号", "添加我自己的 Telegram 账号"]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "telegram_desktop": {
+      "command": "uv",
+      "args": ["run", "--no-project", "--script", "./tdesktop_mcp.py"],
+      "cwd": ".",
+      "env": { "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1" },
+      "env_vars": [
+        "TDESKTOP_CONFIG_FILE", "TDESKTOP_BASE_URL", "TDESKTOP_AUTH_TOKEN",
+        "TDESKTOP_TRANSFER_DIR", "TDESKTOP_AUTOSTART", "TDESKTOP_EXECUTABLE",
+        "TDESKTOP_WORKDIR", "TDESKTOP_ARGS_JSON"
+      ],
+      "startup_timeout_sec": 120,
+      "tool_timeout_sec": 210
+    }
+  }
+}
