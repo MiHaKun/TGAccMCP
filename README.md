@@ -6,6 +6,8 @@
 
 需要 Windows、支持插件的 Codex、PATH 中可用的 `uv`，以及带 Tkinter/Tcl 的 Python 3.10+。Telegram Desktop 必须是提供 REST 接口的版本；普通官方客户端无法直接使用。本插件不包含 Telegram 客户端。
 
+带 HTTP REST API 的客户端及安装说明：[Telegram 定制客户端](https://miha.uk/docs/tutor/telegram-customize-client/)。
+
 克隆仓库后注册本地市场并安装：
 
 ```powershell
