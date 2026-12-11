@@ -15,6 +15,7 @@ import subprocess
 import stat
 import tempfile
 import time
+from uuid import UUID
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -30,6 +31,23 @@ from tdesktop_import import ImportProcess, authorized_ids
 MAX_FILE_BYTES = 200 * 1024 * 1024
 CHUNK_BYTES = 1024 * 1024
 LOCAL_TOOLS = {"initialize_config", "load_account", "list_accounts", "switch_account", "upload_local_file", "download_local_file"}
+UPDATED_TOOLS = {"get_channel_recommendations", "get_gram_wallet", "send_gram_transfer",
+                 "set_chat_public_username", "make_chat_private"}
+PAYMENT_RECOVERY = ("Check the wallet transaction history and the existing receipt. If you explicitly replay the request, "
+                    "keep the same account_id, request_id, address and amount_nano; never generate a new UUID for this payment.")
+
+
+def validate_gram_transfer(arguments):
+    request_id = arguments.get("request_id")
+    if not isinstance(request_id, str) or not re.fullmatch(
+            r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", request_id) or not UUID(request_id).int:
+        raise ValueError("request_id must be a nonzero hyphenated UUID; reuse it for the same payment")
+    amount = arguments.get("amount_nano")
+    if not isinstance(amount, str) or not re.fullmatch(r"[1-9][0-9]{0,18}", amount) or int(amount) > 9223372036854775807:
+        raise ValueError("amount_nano must be a positive int64 decimal string; 1 Gram = 1000000000 nanoGram")
+    address = arguments.get("address")
+    if not isinstance(address, str) or not address.strip():
+        raise ValueError("address must be a nonempty mainnet TON wallet address")
 
 
 class DesktopError(ValueError):
@@ -320,6 +338,15 @@ async def main():
             description = row["description"]
             if row["name"] == "start_bot":
                 description += " When the user asks to start a bot or enter start, use this tool for /start, not plain text start."
+            elif row["name"] == "send_gram_transfer":
+                description += (" This performs a real payment using the desktop wallet's existing signing authorization. "
+                    "Only call for a user-authorized account, recipient and amount. Never request a seed phrase or private key. "
+                    "submitted is not chain confirmation; submission_unknown must not be treated as failure or retried with a new UUID. "
+                    + PAYMENT_RECOVERY)
+            elif row["name"] == "get_gram_wallet":
+                description += " Read-only: does not create a wallet. missing, creating and unavailable are distinct from a ready wallet with zero balance."
+            elif row["name"] == "make_chat_private":
+                description += " Public aliases are disabled; existing invite links are managed separately. On partial failure, verify using the numeric chat ID before retrying."
             tools.append(types.Tool(name=row["name"], description=description, inputSchema=schema))
         return tools
 
@@ -414,9 +441,20 @@ async def main():
             else:
                 if name not in catalog:
                     raise ValueError("Unknown tool; use a tool from this plugin's published catalog")
+                if name == "send_gram_transfer":
+                    validate_gram_transfer(arguments)
                 path = f"/mtp/accounts/{account}/tools/{quote(name, safe='')}"
                 result = await asyncio.to_thread(desktop.request, path, arguments)
         value = result.get("result", result)
+        if name == "send_gram_transfer":
+            if not isinstance(value, dict) or value.get("status") not in ("submitted", "submission_unknown"):
+                raise DesktopError("protocol", "Desktop returned an unrecognized payment receipt", detail=value)
+            if value["status"] == "submission_unknown":
+                return tool_result({**value, "outcome_unknown": True,
+                    "error": {"kind": "payment_submission", "tool": name, "account_id": account,
+                              "request_id": arguments["request_id"], "outcome_unknown": True,
+                              "retryable": False, "next_action": PAYMENT_RECOVERY}}, error=True)
+            return tool_result({**value, "next_action": "The payment was submitted, not confirmed on-chain. Check the wallet transaction history for final status."})
         if isinstance(value, dict) and value.get("type") == "image":
             return tool_result(value, [types.ImageContent(type="image", mimeType=value["mimeType"], data=value["data"])])
         if isinstance(value, dict) and value.get("type") == "resource":
@@ -458,6 +496,20 @@ async def main():
                 detail["recovery_tool"] = "initialize_config"
                 if not unknown:
                     detail["next_action"] = "Call initialize_config(action=open) to repair local settings, or start/unlock Telegram and enable its REST API."
+            if name in UPDATED_TOOLS and status == 404:
+                detail.pop("recovery_tool", None)
+                detail["next_action"] = "Check the desktop API tool catalog and the selected resource. This tool requires a desktop version that supports it; update the client if it is absent."
+            if name in ("set_chat_public_username", "make_chat_private"):
+                if status == 403 or unknown:
+                    detail.pop("recovery_tool", None)
+                    detail["next_action"] = "Check this account's administrator permissions and read the chat back by numeric ID before retrying; visibility changes may have partially completed."
+            if name == "send_gram_transfer":
+                detail["request_id"] = (arguments or {}).get("request_id")
+                if unknown or status == 409:
+                    detail["next_action"] = PAYMENT_RECOVERY
+                elif status == 403:
+                    detail.pop("recovery_tool", None)
+                    detail["next_action"] = "Check the wallet error and unlock the selected account's wallet in Telegram if required. Do not send wallet secrets to this tool. " + PAYMENT_RECOVERY
             if name == "initialize_config":
                 detail["setup_status"] = setup.status()
             return tool_result({"ok": False, "error": detail}, error=True)
