@@ -32,7 +32,8 @@ MAX_FILE_BYTES = 200 * 1024 * 1024
 CHUNK_BYTES = 1024 * 1024
 LOCAL_TOOLS = {"initialize_config", "load_account", "list_accounts", "switch_account", "upload_local_file", "download_local_file"}
 UPDATED_TOOLS = {"get_channel_recommendations", "get_gram_wallet", "send_gram_transfer",
-                 "set_chat_public_username", "make_chat_private"}
+                 "set_chat_public_username", "make_chat_private",
+                 "get_inline_bot_results", "send_inline_bot_result"}
 PAYMENT_RECOVERY = ("Check the wallet transaction history and the existing receipt. If you explicitly replay the request, "
                     "keep the same account_id, request_id, address and amount_nano; never generate a new UUID for this payment.")
 
@@ -338,6 +339,12 @@ async def main():
             description = row["description"]
             if row["name"] == "start_bot":
                 description += " When the user asks to start a bot or enter start, use this tool for /start, not plain text start."
+            elif row["name"] == "get_inline_bot_results":
+                description += (" The bot receives the query. For a same_peer switch-inline button, use the originating "
+                                "inline bot, current chat and button query, which may be empty. Keep each page's query_id as a string.")
+            elif row["name"] == "send_inline_bot_result":
+                description += (" Only send an authorized selection. Preserve both IDs as strings, including case. "
+                                "On timeout check the chat before retrying, as a repeat may send a duplicate.")
             elif row["name"] == "send_gram_transfer":
                 description += (" This performs a real payment using the desktop wallet's existing signing authorization. "
                     "Only call for a user-authorized account, recipient and amount. Never request a seed phrase or private key. "
@@ -499,6 +506,12 @@ async def main():
             if name in UPDATED_TOOLS and status == 404:
                 detail.pop("recovery_tool", None)
                 detail["next_action"] = "Check the desktop API tool catalog and the selected resource. This tool requires a desktop version that supports it; update the client if it is absent."
+            if name == "send_inline_bot_result":
+                if unknown:
+                    detail.pop("recovery_tool", None)
+                    detail["next_action"] = "Check the destination chat history before retrying. A repeat may send a duplicate."
+                elif status == 400 and "QUERY_ID_INVALID" in str(detail).upper():
+                    detail["next_action"] = "Query the same bot again in the same account and chat, then reselect a result from the new page."
             if name in ("set_chat_public_username", "make_chat_private"):
                 if status == 403 or unknown:
                     detail.pop("recovery_tool", None)

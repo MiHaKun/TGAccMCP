@@ -138,6 +138,95 @@
     }
   },
   {
+    "name": "get_inline_bot_results",
+    "description": "Query an inline bot in a destination chat. Returns the candidate results, their query_id and an optional next_offset. Does not send a chat message.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "bot": {
+          "type": "string",
+          "description": "Inline bot username, with or without @."
+        },
+        "query": {
+          "type": "string",
+          "default": "",
+          "description": "Text after the bot username."
+        },
+        "offset": {
+          "type": "string",
+          "default": "",
+          "description": "Pass the previous page's next_offset verbatim."
+        }
+      },
+      "required": [
+        "chat_id",
+        "bot"
+      ],
+      "additionalProperties": false
+    },
+    "module": "bots",
+    "http": {
+      "method": "GET",
+      "path": "chats/{chat_id}/inline-bot-results"
+    }
+  },
+  {
+    "name": "send_inline_bot_result",
+    "description": "Send one selected inline bot result in the same account and chat. Use the query_id and result id from the same page. Returns Telegram Updates.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chat_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "query_id": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+          "description": "Exact signed 64-bit decimal string from the selected page."
+        },
+        "result_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque id from the chosen result."
+        },
+        "topic_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Optional destination forum topic root message id."
+        }
+      },
+      "required": [
+        "chat_id",
+        "query_id",
+        "result_id"
+      ],
+      "additionalProperties": false
+    },
+    "module": "bots",
+    "http": {
+      "method": "POST",
+      "path": "chats/{chat_id}/inline-bot-results"
+    }
+  },
+  {
     "name": "start_bot",
     "description": "Start a private bot chat for this account. A nonempty start_param invokes messages.startBot. Omit it for /start.",
     "inputSchema": {

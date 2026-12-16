@@ -1,6 +1,6 @@
 {
   "name": "tgaccmcp",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "连接本机 Telegram Desktop REST 接口，按账号查询和操作，通过本地窗口配置连接并导入自己的账号。",
   "author": { "name": "TGAccMCP" },
   "mcpServers": "./.mcp.json",
